@@ -3,6 +3,12 @@
 **Authors:** Tushar Dudeja, Ragunath G, Vellore Institute of Technology (VIT)
 **Tools:** SystemVerilog RTL, Cadence Xcelium and Genus (28 nm FD-SOI), cocotb + Icarus Verilog, PyTorch
 
+> **Publication status: under review at IEEE.** A manuscript reporting this work by Tushar Dudeja and Ragunath G has been submitted to *IEEE Transactions on Circuits and Systems I: Regular Papers (TCAS-I)* and is currently under peer review.
+>
+> This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.
+>
+> The figures, tables and summary results here are shared by the authors under IEEE's policy permitting authors to post their own work on a personal website or public repository. Please cite the published article once it appears; until then, contact the authors before reusing any material.
+
 Fast Inner Product (FIP) and its streaming form FFIP rewrite matrix multiplication
 so that the main datapath needs about half the multiplications, at the cost of
 pre-adders and correction terms. FFIP had only been built on FPGA. This project
