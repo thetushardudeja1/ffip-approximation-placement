@@ -1,0 +1,19 @@
+model,site,bits,top1_pct,reference_pct,test_images,source
+ResNet-8,Pre-adder,2,82.2,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Pre-adder,4,75.95,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Pre-adder,8,10.6,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Correction subtract,2,84.7,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Correction subtract,4,84.9,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Correction subtract,8,85.05,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Xi compute,2,84.8,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Xi compute,4,85.25,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-8,Xi compute,8,80.9,84.85,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Pre-adder,2,89.75,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Pre-adder,4,86.85,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Pre-adder,8,10.4,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Correction subtract,2,91.35,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Correction subtract,4,91.45,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Correction subtract,8,91.3,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Xi compute,2,91.6,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Xi compute,4,91.75,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable
+ResNet-20,Xi compute,8,90.35,91.6,2000,project results log: network-level C1 tables; raw inference logs unavailable

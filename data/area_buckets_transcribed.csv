@@ -1,0 +1,4 @@
+design,sequential_um2,arithmetic_um2,other_um2,flop_count,source
+Classical,8308.2,29177.8,15224.4,3428,project results log: gate bucketing table; totals differ from reported total-area campaign
+FIP,6795.4,28023.8,10354.3,2839,project results log: gate bucketing table; totals differ from reported total-area campaign
+FFIP,12652.6,28317.2,16110.9,5286,project results log: gate bucketing table; totals differ from reported total-area campaign
