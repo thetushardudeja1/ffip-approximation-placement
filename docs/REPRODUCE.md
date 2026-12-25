@@ -59,6 +59,6 @@ export LIB_TT=...      # file name of the typical-corner .lib
 
 The public copies of these scripts had their kit paths replaced by the variables above and have not been rerun in this form.
 
-## 5. Figures
+## 5. Figures and tables
 
-`python figures/plot_results.py` redraws Figs. 5 to 10 from the files in `results/`.
+`python figures/plot_results.py` redraws Figs. 5 to 10 from the files in `results/`. `python docs/make_tables.py` writes the tables in [FULL_RESULTS.md](FULL_RESULTS.md).
