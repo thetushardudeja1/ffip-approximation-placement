@@ -40,3 +40,5 @@ All arrays are output-parallel: `M` rows, inner products of length `K`, one outp
 | `systolic_array.sv`, `baseline_array.sv`, `mac_lane.sv`, `accumulator.sv` | Earlier version that does not accept a column every cycle; used only for the 3×8 test of the shared alpha unit |
 
 Files ending in `_ff` are *free-running* arrays. The suffix does not mean FFIP.
+
+Parameters, ports and timing are in [RTL_REFERENCE.md](RTL_REFERENCE.md).
