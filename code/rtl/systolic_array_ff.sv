@@ -41,17 +41,17 @@ module systolic_array_ff #(
     parameter int PREADD_APPROX_BITS = 0,   // site D
     parameter int CORR_APPROX_BITS   = 0,   // site E
     parameter int XI_APPROX_BITS     = 0,   // site XI (alpha compute)
-    // FIX B: drop this many LSBs of the FFIP recurrence STATE. Attacks the
+    // Drop this many LSBs of the FFIP recurrence STATE. Attacks the
     // register cost that is 99.6% of FFIP's area gap. Only sane together with
     // re-seeding, which bounds how long the truncation error integrates.
     parameter int RECUR_TRUNC = 0,
-    // FIX C: MARLIN approximate multipliers inside the restructured PE.
+    // MARLIN approximate multipliers inside the restructured PE.
     // FIP's pre-adder already produces 9-bit operands, which is MARLIN's native
     // width -- so unlike the classic baseline there is no sign-extension and no
     // wasted multiplier width.
     parameter int MULT_KIND = 0,
     parameter int MARLIN_LEVEL = 0,
-    // ⚠️ AREA PROBE ONLY -- see preadder.sv's PREADD_BYPASS comment. Builds a
+    // AREA PROBE ONLY -- see preadder.sv's PREADD_BYPASS comment. Builds a
     // functionally WRONG array whose only use is bounding what fused
     // add-multiply could recover. Guarded below so it cannot be set by accident.
     parameter int PREADD_BYPASS = 0

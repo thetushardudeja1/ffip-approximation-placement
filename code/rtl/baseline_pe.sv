@@ -31,7 +31,7 @@ module baseline_pe #(
     output logic signed [CHAIN_WIDTH-1:0] chainout
 );
 
-    // ⚠️ MARLIN is hard-wired 9x9, but the classic baseline's operands are
+    // MARLIN is hard-wired 9x9, but the classic baseline's operands are
     // A_WIDTH (8) bits. Connecting an 8-bit signed operand straight to MARLIN's
     // `input logic [8:0]` port would ZERO-extend it (the port is declared
     // unsigned), turning every negative activation into a large positive one --

@@ -1,34 +1,14 @@
 #!/bin/bash
-# THE PAPER'S MAIN TABLE: the fairness matrix on the FREE-RUNNING designs, at a
-# non-binding clock, with VCD-driven power.
+# The main 16x16 designs at 4 ns: classical, FIP and FFIP, each exact and with the
+# lower-part OR adder at sites D (L=2), E (L=8) and XI (L=8).
 #
-# This supersedes every earlier matrix in this directory. The previous ones are
-# each invalid for a reason we measured:
-#   * matrix_results.csv (matched L=4)  -- matched L is not matched approximation
-#     (site D is 24 nine-bit adders, site E is 6 twenty-eight-bit ones).
-#   * matrix_iso.csv (2.0 ns)           -- timing was BINDING (0 ps slack), so
-#     area rewarded whichever site sat on the critical path. Site D's "-11.1%"
-#     decayed to -1.2% once the clock was loosened.
-#   * every one of them                 -- built on the stop-and-wait tops, which
-#     retire a column every K/2 (classic) vs K/4 (FIP/FFIP) cycles, i.e. they
-#     compared designs of DIFFERENT THROUGHPUT.
-#   * every power number in them        -- Genus default statistical activity,
-#     which on this design was 34% low here and 129% high on the stop-and-wait
-#     array, and which reported NO power difference between the algebras at all
-#     (14.50 / 14.68 / 14.72 mW) where real activity shows an 18.8% spread.
+# All points use the same clock, effort and physical settings.
 #
-# So: free-running tops (1 column/cycle, verified with a retire-rate assertion),
-# 4.0 ns (FIP +477 ps / FFIP +812 ps of slack), and per-point VCD annotation
-# windowed to exclude the alpha prologue.
+# The power columns of this run use RTL switching activity (no gate delays). The
+# paper uses the later gate-level values in results/synth/gate_level_power.csv.
 #
-# L per site is chosen for comparable RMSE, not matched L (measured on the
-# free-running RTL itself, 108 outputs, M=3/K=8 -- and reproducing the
-# stop-and-wait sweep, which cross-validates the rewrite):
-#     D  L=2 -> RMSE 162.3 (FIP) / 454.6 (FFIP)
-#     E  L=8 -> RMSE 102.8  (mode-independent)
-#     XI L=8 -> RMSE 116.9  (mode-independent)
-#
-# Usage: csh -c "source ~/.cshrc; bash run_matrix_ff.sh [period] [M] [K]"
+# Result: results/synth/matrix_ff_16x16.csv
+# Usage: bash run_matrix_ff.sh [period_ns] [M] [K] [effort]
 
 PERIOD="${1:-4.0}"
 AM="${2:-16}"

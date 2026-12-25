@@ -13,7 +13,7 @@
 // is actually wired internally per generate branch.
 //
 // alpha/beta are supplied externally rather than computed here: alpha
-// (row-side, runtime/xi) and beta (column-side, offline/eta) each need
+// (row-side, xi) and beta (column-side, eta) each need
 // their own small accumulation unit over a[m,:] or b[:,n], which is
 // deliberately out of scope for this first lane -- see the follow-up task
 // for an alpha_unit/beta_unit. This lane's job is proving the pre-adder ->

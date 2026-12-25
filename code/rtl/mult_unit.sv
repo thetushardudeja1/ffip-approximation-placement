@@ -17,7 +17,7 @@
 // -- which also leaves the door open to a runtime CSR later (the plan asks for a
 // runtime `approx_level`; this is still compile-time and that gap is deliberate).
 //
-// 🔑 LEVEL vs MASK -- the one detail that would silently invalidate point B.
+// LEVEL vs MASK -- the one detail that would silently invalidate point B.
 // MARLIN's published artifacts are indexed by an approximation LEVEL (their
 // error tables, per-level power reports, and the bw_mult_9_9_<level>.h LUTs our
 // golden model reads). The level is NOT the mask: their own characterization
@@ -38,7 +38,7 @@
 // and res_mask is all ones, so 14'h3FFF is the value the LUTs were generated
 // under. Changing it would invalidate the LUT-based accuracy model.
 //
-// ⚠️ LOCAL SIMULATION LIMIT: Icarus cannot parse MARLIN's unpacked-array
+// LOCAL SIMULATION LIMIT: Icarus cannot parse MARLIN's unpacked-array
 // parameters (`parameter int n_rows [N_LEVELS-1:0] = {...}`) and dies with a
 // syntax error at that line. Their file is deliberately left UNMODIFIED so the
 // paper can claim their published operator was used as-is; KIND=1 is therefore

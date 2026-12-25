@@ -35,10 +35,8 @@ input values). Inject an independent zero-mean error `eps` at a site.
 
        Var_correction = 2 * s2
 
-   'xi' variant: per the weight-stationary architecture, beta (eta, weight
-   side) is precomputed OFFLINE and exact for free; only alpha (xi,
-   activation side) is a realistic runtime approximation target. Perturbing
-   alpha alone:
+   'xi' variant: only alpha is perturbed and beta stays exact, as in
+   the RTL experiments:
 
        Var_xi = s2
 

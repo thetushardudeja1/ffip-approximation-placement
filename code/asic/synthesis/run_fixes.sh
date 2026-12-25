@@ -1,24 +1,15 @@
 #!/bin/bash
-# PPA for Fix B (narrowed recurrence state) and Fix C (MARLIN inside FIP).
+# Synthesis of two further design options at 16x16.
 #
-# FIX B -- attacks the register cost that is 99.6% of FFIP's area gap. Dropping T
-# LSBs of the recurrence removes M*(K/2)*2*T flops; at M=16,K=16,T=4 that is 1024
-# of FFIP's ~5286. Only sane with re-seeding bounding the integration window.
+#   B_trunc*   FFIP with the lowest T bits of the recurrence registers removed
+#   C_FIP_L*   MARLIN approximate multipliers inside FIP (levels 8, 26, 32, 47)
 #
-# FIX C -- the combination a literature search suggests is unclaimed: algebraic
-# multiplier-COUNT reduction composed with approximate multipliers. Measured
-# accuracy already favours it strongly (fip_plus_marlin.py): MARLIN inside FIP is
-# 20-42% MORE accurate than the same level in a classic array, because FIP halves
-# the number of independent error injections. So FIP can run a MORE aggressive
-# level at the same accuracy, on top of its own -14.2% area / -18.8% power.
-# Levels 8/26/32/47 match the point-B sweep so the two are directly comparable.
+# The power column uses the default switching activity of the tool and is only
+# indicative. The power values of the paper come from code/asic/gate_level.
+# The B_trunc points are not used in the paper: their output error is large.
 #
-# Statistical activity only -- these are new configurations with no VCD yet, and
-# MARLIN cannot be simulated locally (Icarus rejects its unpacked-array
-# parameters). Area is the trustworthy column here; power is indicative and must
-# be re-measured with VCD before it is quoted.
-#
-# Usage: csh -c "source ~/.cshrc; bash run_fixes.sh [period] [M] [K]"
+# Result: results/synth/fixes_16x16.csv
+# Usage: bash run_fixes.sh [period_ns] [M] [K] [effort]
 
 PERIOD="${1:-4.0}"
 AM="${2:-16}"

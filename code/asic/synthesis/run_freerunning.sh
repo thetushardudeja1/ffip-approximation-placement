@@ -1,26 +1,13 @@
 #!/bin/bash
-# THE FAIR COMPARISON, at last: classic vs FIP vs FFIP at EQUAL THROUGHPUT.
+# Classical, FIP and FFIP at equal throughput, for three array sizes.
 #
-# Every earlier area comparison in this project was invalid. The stop-and-wait
-# arrays retire one output column every NUM_PE cycles, and NUM_PE is K/2 for the
-# classic array but K/4 for FIP/FFIP -- so the restructured designs were doing
-# the same work in HALF the cycles while being judged on raw area alone. At
-# M=16,K=16 that made FFIP look 6.7% worse when, normalized by throughput, it was
-# 1.87x better. The sign of the headline depended on the omission.
+# All three arrays accept one column in every clock cycle, so their areas can be
+# compared directly. Latency differs (9, 6 and 7 cycles at 16x16) but is paid only
+# once per run.
 #
-# baseline_array_ff.sv / systolic_array_ff.sv fix this at the source: both are
-# fully pipelined and retire ONE COLUMN PER CYCLE (verified bit-exact with an
-# explicit retire-rate assertion -- 576/576 at M=16,K=16 for all three variants).
-# With throughput equal, raw area IS the fair comparison.
-#
-# Latencies differ (classic 9, FIP 6, FFIP 7 at M=16,K=16) but latency is not
-# throughput; pipeline depth costs a few cycles of fill once per run, not per
-# column. Report it, do not normalize by it.
-#
-# Run at 4.0 ns (non-binding) per the standing methodology rule: at a binding
-# clock, area becomes a function of timing pressure rather than of the algebra.
-#
-# Usage: csh -c "source ~/.cshrc; bash run_freerunning.sh [period] [effort]"
+# Result: results/synth/freerunning_4.0ns.csv (the power column uses default
+# activity; see code/asic/gate_level for the power values of the paper).
+# Usage: bash run_freerunning.sh [period_ns] [effort]
 
 PERIOD="${1:-4.0}"
 EFFORT="${2:-high}"

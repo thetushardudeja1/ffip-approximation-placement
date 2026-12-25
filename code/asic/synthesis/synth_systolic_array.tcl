@@ -1,22 +1,6 @@
-# Genus synthesis script — baseline FFIP systolic_array, 28nm FD-SOI (c28fdsoi).
-# First PPA de-risk run (plan Wk 5-6 milestone).
+# Genus synthesis script for all arrays, 28-nm FD-SOI.
 #
-# Every command here was checked against the Genus 21.1 manuals ON THE SERVER
-# rather than written from memory,
-# after two runs failed on guessed syntax. Sources:
-#   genus_start/rc_flow.html   — the canonical generic flow (set_db / read_hdl /
-#                                elaborate / read_sdc / syn_generic / syn_map /
-#                                report_* / write_*)
-#   genus_comref/synthesis.html — elaborate -parameters exact syntax
-#   genus_comref/analysis.html  — check_design / report_timing option lists
-#   genus -help                 — invocation flags (see run_genus.sh)
-#
-# INVOKE VIA run_genus.sh (NOT bare `genus -files ...`): without -batch, Genus
-# drops to an INTERACTIVE PROMPT after processing the file — including after a
-# script error — and hangs forever when stdin is not a terminal. That is exactly
-# what stalled the 2026-07-24 run for 33 minutes at ~0% CPU.
-#
-# Usage (on server, from code/asic/synthesis/):
+# Run it through run_genus.sh, which passes the parameters and the batch flags:
 #   ./run_genus.sh 1 ffip      # MODE=1 (FFIP)
 #   ./run_genus.sh 0 fip       # MODE=0 (FIP)
 
@@ -49,17 +33,17 @@ if {![info exists ALPHA_SHARED_P]} { set ALPHA_SHARED_P 0 }
 # Array dimensions. These matter for the A-vs-C question far more than any
 # approximation knob: FFIP's alpha/beta units are O(K) FIXED cost while the main
 # datapath is O(M*K), so the algebra's advantage only appears once M is large
-# enough to amortize them (see code/golden_model/area_model.py). At M=3, K=8 the
+# enough to amortize them. At M=3, K=8 the
 # fixed costs dominate and FFIP cannot win at any approximation setting.
 # K must be a multiple of 4 -- mac_lane and correction_term_unit both chain K/4
 # registered PEs.
-# Fix B (narrow the FFIP recurrence state) and Fix C (MARLIN multipliers inside
+# RECUR_TRUNC (narrow the FFIP recurrence state) and PE_MULT_KIND (MARLIN multipliers inside
 # the restructured PE). Both default OFF so every earlier configuration is
 # reproduced bit-for-bit.
 if {![info exists RECUR_TRUNC_P]}   { set RECUR_TRUNC_P 0 }
 if {![info exists PE_MULT_KIND]}    { set PE_MULT_KIND 0 }
 if {![info exists PE_MARLIN_LEVEL]} { set PE_MARLIN_LEVEL 0 }
-# Fix D groundwork. PREADD_BYPASS_P=1 builds a functionally WRONG array with the
+# PREADD_BYPASS_P=1 builds a functionally WRONG array with the
 # pre-adders removed but the operand width held at X_WIDTH, so
 # area(FIP) - area(bypass) is an exact upper bound on what fused add-multiply
 # (direct Booth recoding of the sum) could recover. Area comparison only.
@@ -76,7 +60,7 @@ if {![info exists USE_PHYSICAL]}  { set USE_PHYSICAL 1 }
 if {![info exists RETIME]}        { set RETIME 0 }
 if {![info exists EFFORT]}        { set EFFORT "high" }
 
-# ⚠️ FAIRNESS RULE: every knob above except MODE_PARAM/PREADD_APPROX/CORR_APPROX
+# FAIRNESS RULE: every knob above except MODE_PARAM/PREADD_APPROX/CORR_APPROX
 # must be IDENTICAL across all fairness-matrix points. Tuning effort or physical
 # settings for one design point and not the others would manufacture a result;
 # the whole argument of the paper is that PLACEMENT is the only difference.
@@ -127,7 +111,7 @@ if {[info exists RTL_DIR_IN] && $RTL_DIR_IN ne ""} {
 # overwrites its own points — each distinct configuration keeps its own reports
 # and netlist.
 set RUN_TAG    "${DESIGN_TAG}_${CLK_PERIOD}ns_p${PREADD_APPROX}c${CORR_APPROX}x${XI_APPROX}"
-# ⚠️ Any scraper that reads these directories must build the SAME string. A
+# Any scraper that reads these directories must build the SAME string. A
 # missing suffix here (the xi site, when it was added) silently produced an
 # all-NA sweep table from runs that had all succeeded. See sweep_fmax.sh.
 set REPORT_DIR "./reports_${RUN_TAG}"
@@ -195,7 +179,7 @@ if {$USE_PHYSICAL} {
 # ---------------------------------------------------------------------------
 set_db hdl_search_path $RTL_DIR
 
-# 🔴 MARLIN IS THREE FILES, NOT ONE. mul_9x9_signed_bw.sv instantiates HA and FA
+# MARLIN IS THREE FILES, NOT ONE. mul_9x9_signed_bw.sv instantiates HA and FA
 # (its Dadda-tree reduction cells), which their repo ships as separate files.
 # Reading only the top file made Genus BLACK-BOX both -- a WARNING, not an error,
 # so -abort_on_error sailed straight past it and every point-B and Fix-C area and
@@ -257,7 +241,7 @@ if {$TOP_KIND eq "baseff"} {
 # -parameters takes a Tcl list of {name value} PAIRS. The doubled braces are
 # required: `-parameters {MODE 1}` is read POSITIONALLY (first param := the
 # symbol MODE -> "Reference to undeclared variable"), which is precisely how the
-# 2026-07-24 run failed. Ref: genus_comref/synthesis.html, "elaborate".
+# elaboration fails. Ref: genus_comref/synthesis.html, "elaborate".
 # Built with [list [list NAME $VAR] ...] rather than literal braces so the
 # values actually vary per run — a hardcoded literal would silently synthesize
 # one configuration no matter what the launcher asked for.
@@ -307,7 +291,7 @@ if {$TOP_KIND eq "saff"} {
 # Catch unresolved refs before spending time on synthesis.
 check_design -unresolved > ${REPORT_DIR}/check_design_pre_synth.rpt
 
-# 🔴 HARD GUARD: an unresolved reference must KILL the run, not warn.
+# HARD GUARD: an unresolved reference must KILL the run, not warn.
 #
 # Genus reports a missing module as CDFG-428 "a blackbox was created" -- a
 # WARNING. -abort_on_error does not fire on warnings, so the flow proceeded, met
@@ -422,7 +406,7 @@ if {$RETIME} {
 # since the VCD is matched by name -- which is why this sits before syn_generic
 # rather than after mapping.
 #
-# ⚠️ THE VCD'S CLOCK MUST MATCH $CLK_PERIOD. Activity is toggles per unit TIME,
+# THE VCD'S CLOCK MUST MATCH $CLK_PERIOD. Activity is toggles per unit TIME,
 # so a VCD captured at 10 ns against a 2.0 ns constraint understates every
 # toggle rate by 5x. The generator (run_systolic_array.py --vcd --clk-ns) takes
 # the period as an argument for exactly this reason. read_vcd does offer
@@ -437,7 +421,7 @@ if {[info exists VCD_FILE] && $VCD_FILE ne ""} {
     # annotate it as assertions (the default mode, stated explicitly so the
     # intent is readable).
     #
-    # ⚠️ -start_time EXCLUDES THE IDLE PROLOGUE, and without it the comparison
+    # -start_time EXCLUDES THE IDLE PROLOGUE, and without it the comparison
     # between algebras is invalid. The restructured designs need an alpha
     # prologue during which en=0 and nothing toggles; the classic array has no
     # such phase. Since activity is toggles per unit TIME, including those idle
@@ -464,7 +448,7 @@ if {[info exists VCD_FILE] && $VCD_FILE ne ""} {
 
 # DIAGNOSTIC: does Genus already fuse FIP's pre-adder into the multiplier tree?
 #
-# This decides whether Fix D (a hand-built fused add-multiply) is an unexploited
+# This decides whether a hand-built fused add-multiply) is an unexploited
 # opportunity or a re-run of an optimization the tool already evaluated. We know
 # Genus does this class of merging: halving the multiplier COUNT bought only
 # ~2.5% of arithmetic area because it already merges the classic PE's two
@@ -474,10 +458,10 @@ if {[info exists VCD_FILE] && $VCD_FILE ne ""} {
 # module boundaries we need to look at -- so the answer is invisible in every
 # run so far. With PRESERVE_HIER=1 the boundaries survive and the pre-adder's
 # cell composition can be read directly:
-#   * adder-like cells (FA/HA/prefix) inside preadder  -> NOT fused, Fix D open
-#   * pre-adder dissolved into compressor cells        -> already fused, Fix D moot
+#   * adder-like cells (FA/HA/prefix) inside preadder  -> not fused
+#   * pre-adder dissolved into compressor cells        -> already fused
 #
-# ⚠️ Keeping hierarchy CHANGES THE RESULT -- it blocks cross-boundary
+# Keeping hierarchy CHANGES THE RESULT -- it blocks cross-boundary
 # optimization, so areas from this run are NOT comparable with the campaign
 # numbers and must never be quoted alongside them. This mode is for reading
 # structure, not for measuring PPA.

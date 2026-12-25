@@ -2,7 +2,7 @@
 asymmetry (validated for FFIP in error_injection.py / c1_analytical.py) also
 hold for Karatsuba matrix multiplication (KMM)?
 
-Motivation (see ../../C1_GENERALIZATION_MEMO.md): KMM (Pogue & Nicolici, IEEE TC
+Motivation: KMM (Pogue & Nicolici, IEEE TC
 2025, arXiv 2501.08889) is a SECOND restructured-arithmetic matmul with the same
 structural signature as FFIP -- a product of pre-sums plus subtracted corrections.
 If C1's amplification asymmetry reproduces here on an independent algebra, the

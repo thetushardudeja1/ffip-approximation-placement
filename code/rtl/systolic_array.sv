@@ -20,7 +20,7 @@
 // they're all processing the same output column n at the same time (only
 // the row-specific activation data differs).
 //
-// ALPHA_REUSE (2026-07-25): RESOLVED. alpha_unit was recomputing the identical
+// ALPHA_REUSE: alpha_unit was recomputing the identical
 // value every column -- correct but wasteful, since a_row is constant across all
 // N columns of a run. An earlier attempt at gating it produced a bug that was
 // abandoned as "not understood": the alpha chain register appeared to keep
@@ -54,10 +54,8 @@ module systolic_array #(
     parameter int PREADD_APPROX_BITS = 0,   // site D  (C1: WRONG place — amplified)
     parameter int CORR_APPROX_BITS   = 0,   // site E  (correction SUBTRACT only)
     // site XI: approximate the alpha/xi COMPUTE (correction_term_unit's PEs).
-    // Applied to the per-row alpha_units ONLY, never the shared beta_unit —
-    // beta/eta comes from stationary weights and is precomputed offline and
-    // exact at zero runtime cost, so approximating it would model hardware that
-    // does not exist. This is the additive-error site that actually carries
+    // Applied to the alpha units only; the shared beta_unit stays exact in all
+    // experiments. This is the additive-error site that carries
     // significant hardware (multipliers + CSA trees) and sits on the critical
     // path, unlike site E which only subtracts finished terms.
     parameter int XI_APPROX_BITS     = 0,

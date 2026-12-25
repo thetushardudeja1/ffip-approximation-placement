@@ -1,6 +1,6 @@
 """cocotb test: approx_adder.sv (LOA) must match the Python loa_add model
 bit-for-bit, across approximation levels. WIDTH/APPROX_BITS come from env so the
-runner can sweep them. Local flow only (iverilog), no server.
+runner can sweep them. Local flow only (iverilog).
 """
 import os
 import random

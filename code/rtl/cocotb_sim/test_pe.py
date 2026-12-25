@@ -1,5 +1,5 @@
 """Minimal cocotb test proving a fully-LOCAL (Windows) cocotb + Icarus flow
-works against our clean RTL, with no server/Xcelium involvement. Checks pe.sv
+works against our clean RTL. Checks pe.sv
 computes resulta = x0*y0 + x1*y1 + chainin over random signed vectors.
 """
 import random

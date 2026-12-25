@@ -2,7 +2,7 @@
 // rebuilt so it produces ONE output column PER CYCLE instead of stalling for
 // NUM_PE cycles per column.
 //
-// ⚠️ WHY THIS EXISTS -- it fixes a flaw that inverted a headline result.
+// WHY THIS EXISTS -- it fixes a flaw that inverted a headline result.
 // The stop-and-wait arrays (baseline_array.sv / systolic_array.sv) drain their
 // whole PE chain before starting the next column, so cycles-per-column equals
 // the chain depth. The classic lane chains K/2 PEs; the FIP/FFIP lane chains

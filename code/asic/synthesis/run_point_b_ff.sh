@@ -1,24 +1,12 @@
 #!/bin/bash
-# POINT B AT SCALE, FREE-RUNNING -- the Week-9 gate's actual opponent.
+# Classical array with MARLIN approximate multipliers at 16x16 (levels 8, 26, 32
+# and 47), plus the exact classical array as reference.
 #
-# WHY THIS RUN EXISTS. Point B (MARLIN in a CLASSIC array) was only ever
-# synthesized at M=3/K=8, 2.0 ns, stop-and-wait. Every conclusion since then has
-# been at M=16/K=16, 4.0 ns, free-running -- and BOTH of those changes are known
-# to move the answer:
-#   * scaling: the O(K) shared correction hardware amortizes away, which is what
-#     turned site XI's -3.5% power at 3x8 into -0.0% at 16x16;
-#   * throughput: the classic array's chain is twice as deep, so going
-#     free-running costs it +2.7% area vs FIP's +1.7% (skew grows with the SQUARE
-#     of chain depth).
-# Comparing Fix C (measured at 16x16 free-running) against a 3x8 stop-and-wait
-# point B would be exactly the throughput/scale mismatch we already had to fix
-# once. So B is rebuilt on identical terms.
+# The power column uses the default switching activity of the tool; see
+# code/asic/gate_level for the power values of the paper.
 #
-# Point A is included as the in-run reference rather than reusing the number from
-# the main matrix, so a library/effort/version drift shows up as a discrepancy
-# instead of silently biasing the gate.
-#
-# Usage: csh -c "source ~/.cshrc; bash run_point_b_ff.sh [period] [M] [K]"
+# Result: results/synth/point_b_ff_16x16.csv
+# Usage: bash run_point_b_ff.sh [period_ns] [M] [K] [effort]
 
 PERIOD="${1:-4.0}"
 AM="${2:-16}"

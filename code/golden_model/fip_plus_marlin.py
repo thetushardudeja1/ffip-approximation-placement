@@ -1,24 +1,13 @@
-"""FIX C: algebraic multiplier-count reduction COMPOSED with approximate
-multipliers -- FIP + MARLIN.
+"""Output error of MARLIN approximate multipliers in the classical array and in FIP.
 
-WHY THIS COMBINATION. The free-running fairness matrix showed the error-safe
-approximation sites buy ~1% PPA at M=16/K=16, because they are the O(K) SHARED
-correction units that amortize away as the array grows. The hardware that scales
-is the multipliers, O(M*K). FIP already halves that count exactly (-14.2% area,
--18.8% power vs the classic array); approximating the ones that REMAIN attacks
-the part that actually dominates. A literature search found multi-level
-approximation (algorithm/logic/circuit) but not algebraic strength reduction
-composed with approximate arithmetic, so the combination appears unclaimed.
+Both cases use the same random matrices. FIP produces 9-bit operands, which is
+the native width of MARLIN; the classical array extends its 8-bit operands.
 
-The operand fit is exact and worth stating: FIP's pre-adder widens operands to
-9 bits, which is MARLIN's native width. The classic baseline needs 8x8 and has to
-be sign-extended into a 9x9 block (see baseline_pe.sv), wasting multiplier width.
-FIP does not -- so the restructured algebra is a BETTER host for a 9x9 approximate
-multiplier than the classic array is.
+Random inputs only. With real network data the result can differ: at level 47
+the FIP network loses much more accuracy than the classical one (see
+nn_eval_marlin.py and docs/FULL_RESULTS.md).
 
-This measures the ACCURACY side locally, on the same 108-output problem as the
-RTL sweep. The PPA side needs the server (Icarus cannot parse MARLIN's RTL).
-
+Needs the MARLIN tables, see marlin_lut.py.
 Run: python code/golden_model/fip_plus_marlin.py
 """
 import argparse
@@ -45,7 +34,7 @@ def stats(errs):
 
 def run(level, algebra):
     """algebra: 'classic' = point B (MARLIN in a plain matmul),
-                'fip'     = FIX C  (MARLIN inside the FIP algebra)."""
+                'fip'     = MARLIN inside the FIP algebra."""
     mult = make_lut_mult_error(level) if level else None
     errs = []
     for seed in SEEDS:
@@ -111,9 +100,9 @@ def main():
     M, K, N = args.m, args.k, args.n
     SEEDS = list(range(1, args.seeds + 1))
 
-    print(f"FIX C: MARLIN inside FIP vs MARLIN in a classic array")
+    print(f"MARLIN inside FIP vs MARLIN in a classic array")
     print(f"M={M} K={K} N={N}, seeds={SEEDS}\n")
-    print(f"{'level':>6} | {'classic (point B)':>28} | {'FIP + MARLIN (Fix C)':>28}")
+    print(f"{'level':>6} | {'classic (point B)':>28} | {'FIP + MARLIN':>28}")
     print(f"{'':>6} | {'RMSE':>9}{'std':>9}{'mean':>10} | "
           f"{'RMSE':>9}{'std':>9}{'mean':>10}")
     print("-" * 74)
@@ -140,7 +129,7 @@ is known offline per level. FIP's datapath already computes `c - alpha - beta`,
 so a third constant folds into that existing subtraction at zero hardware cost.
 The classic array has no such subtractor, so it would have to add one (M adders
 of OUT_WIDTH) -- cheap, but not free. Three effects therefore compound:
-   1. FIP halves the multiplier COUNT      -> -14.2% area, -18.8% power (measured)
+   1. FIP halves the multiplier COUNT      -> -14.2% area, -29.6% power (exact FIP, gate level)
    2. Halving the count halves the error injections -> ~1/sqrt(2) accuracy gain
    3. The existing correction subtract removes the residual bias -> free
 """)
@@ -149,7 +138,7 @@ READING THE FIRST TABLE
   FIP applies the SAME multiplier to HALF as many products, but each product now
   covers two k-indices, so the per-multiply error lands on a larger term. Whether
   the halved count or the larger term dominates is exactly what this measures --
-  it is not obvious a priori, and it decides whether Fix C is worth the silicon.
+  it is not obvious a priori, and it has to be measured.
   Level 0 must be 0.0 everywhere: it is MARLIN's exact configuration, so any
   nonzero entry there would mean the harness is wrong, not the multiplier.""")
 

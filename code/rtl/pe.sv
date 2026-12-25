@@ -29,10 +29,10 @@ module pe #(
     parameter int Y_WIDTH = 9,
     parameter int CHAIN_WIDTH = 23,
     parameter int APPROX_BITS = 0,
-    // FIX C: approximate the MULTIPLIER inside the restructured PE.
+    // Approximate the MULTIPLIER inside the restructured PE.
     //   MULT_KIND = 0 -> behavioral exact (the verified baseline)
     //   MULT_KIND = 1 -> MARLIN's 9x9 signed Baugh-Wooley/Dadda multiplier
-    // This is the combination nobody appears to have tried: algebraic
+    // This combines algebraic
     // multiplier-COUNT reduction (FIP halves them) composed with approximate
     // multipliers on the ones that remain. It also puts approximation where the
     // hardware actually IS -- the fairness matrix showed the safe correction

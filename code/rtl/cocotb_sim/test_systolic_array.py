@@ -5,7 +5,7 @@ WHY THIS EXISTS: systolic_array_tb.sv cannot be simulated by Icarus — it assig
 through variable indices into a nested packed array (`a_rows[m][k] = ...`),
 which iverilog rejects as a non-constant index. That testbench is verified under
 Xcelium and is left untouched; this module is the LOCAL equivalent, so C2 work
-can iterate on Windows without a server round-trip.
+can iterate on Windows without commercial tools.
 
 It also parameterizes the two C1 approximation sites, so the same test drives
 fairness-matrix points A / D / E:

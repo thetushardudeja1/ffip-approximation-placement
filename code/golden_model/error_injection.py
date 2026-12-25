@@ -14,11 +14,8 @@ magnitude across sites even at matched per-site (max_err, prob). That's
 intentional -- it isolates the PROPAGATION mechanism (multiplicative vs.
 additive) from the trivially confounding "more operators = more error" effect.
 
-`xi`/`correction` distinction: per the architecture (weight-stationary array),
-beta (eta, weight-side) is precomputed OFFLINE and exact for free; only alpha
-(xi, activation-side) is computed at runtime and is the realistic runtime
-approximation target. The `correction` site below perturbs both alpha and
-beta (upper bound / worst case); `xi` perturbs alpha only (the realistic case).
+`xi`/`correction` distinction: the `correction` site below perturbs both alpha
+and beta; `xi` perturbs alpha only, as in the RTL experiments.
 
 Usage: python code/golden_model/error_injection.py
 """

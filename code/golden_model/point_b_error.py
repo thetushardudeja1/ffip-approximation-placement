@@ -1,12 +1,8 @@
 """Fairness-matrix point B error characterization: the CLASSIC (non-restructured)
 array built from MARLIN's real 9x9 approximate multiplier.
 
-Point B is the SOTA bar the Week-9 gate is decided against: "does approximating
-the right place in the restructured algebra (E/XI) beat approximating the
-multiplier in a conventional array (B)?" To ask that at iso-accuracy we first
-need B's accuracy as a function of MARLIN's approximation level, measured on
-EXACTLY the same problem the RTL sweep used, so the RMSE numbers are directly
-comparable:
+It measures the error for each MARLIN level on the same small problem as the
+first RTL tests, so that the RMSE values can be compared:
 
     M=3, K=8, N=6, seeds 1..6, a,b ~ U[-64, 64)  ->  108 outputs per point
 
@@ -21,7 +17,7 @@ error), not from injected noise.
 
 NOTE on operand width: the classic array multiplies RAW 8-bit operands, so both
 inputs sit comfortably inside the 9-bit signed LUT domain. This is exactly the
-honest-accounting point from the plan -- FFIP needs 9x9 multipliers because the
+reason for the width difference: FFIP needs 9x9 multipliers because the
 pre-adder widens its operands, while the classic baseline only needs 8x8. Using
 MARLIN's 9x9 LUT here is therefore CONSERVATIVE on area for B (it gets a bigger
 multiplier than it strictly needs) but correct on error.
@@ -149,13 +145,13 @@ def main():
           f"(RMSE {best_std[1]['rmse']:.1f}, std {best_std[1]['std']:.1f})")
 
     print("""
-⚠️ WHY TWO ANSWERS -- this is a real methodological fork, not a rounding detail.
+WHY TWO ANSWERS -- this is a real methodological fork, not a rounding detail.
 MARLIN's error is heavily BIASED (see the bias%MSE column: at the mid levels a
 large majority of the mean-squared error is a constant offset, because gating
 partial products removes value in one direction only). Our LOA sites are nearly
 unbiased by comparison (E_L8's mean is +1.94 against an RMSE of 102.8).
 
-A reviewer will immediately point out that a constant offset is removable for
+A constant offset is removable for
 almost nothing -- in this architecture there is ALREADY a subtractor on the
 correction path, so the offset folds into it at zero extra cost. If bias
 correction is allowed, B must be compared on std, and B gets meaningfully more

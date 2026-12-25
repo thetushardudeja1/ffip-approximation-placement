@@ -43,7 +43,7 @@ def main():
                          "(0 = never = plain FFIP, 1 = every column = FIP "
                          "accuracy with FFIP registers)")
     ap.add_argument("--trunc", type=int, default=0,
-                    help="Fix B: drop this many LSBs of the FFIP recurrence "
+                    help="Drop this many LSBs of the FFIP recurrence "
                          "state. This IS approximation at site D, so its error "
                          "compounds unless --reseed bounds the window.")
     ap.add_argument("--preadd", type=int, default=0, help="site D bits")
@@ -55,7 +55,7 @@ def main():
                          "comparison -- see the note below.")
     args = ap.parse_args()
 
-    # ⚠️ DUTY-CYCLE MATCHING. Genus derives activity as toggles per unit TIME, so
+    # DUTY-CYCLE MATCHING. Genus derives activity as toggles per unit TIME, so
     # a VCD containing idle cycles reports proportionally lower power. The default
     # test does 6 seeds, each with its own alpha prologue during which en=0 and the
     # whole datapath is stalled -- at M=16 that prologue is 80 cycles against ~16

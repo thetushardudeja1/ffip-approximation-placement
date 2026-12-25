@@ -1,45 +1,13 @@
 #!/bin/bash
-# PARALLEL SYNTHESIS DRIVER -- runs N independent design points at once.
+# Runs several independent design points at the same time.
 #
-# WHY. A campaign is a set of completely independent Genus runs, so it is
-# embarrassingly parallel. Raising max_cpus_per_server inside ONE run is the weak
-# knob (elaboration, mapping and reporting are largely sequential, so 4->8 buys
-# well under 2x); running several POINTS at once scales nearly linearly. Measured
-# context: the server is a 32-thread Xeon Gold 6346 with ~18 threads free and 35
-# logged-in users, and each Genus run takes ~4 threads.
+# Each point has its own working directory and result file. The combined CSV is
+# written after all points have finished. A point that fails because no tool
+# licence was free is repeated on its own at the end.
 #
-# 🔴 THE TWO WAYS THIS GOES WRONG, both already experienced today:
-#
-#  1. INTERLEAVED WRITES. Two campaigns appending to one CSV produced rows that
-#     were scraped while another run was mid-write. Here EVERY point writes its
-#     OWN fragment file and the combined CSV is assembled only after all points
-#     have finished. No shared file is ever appended to concurrently.
-#
-#  2. SHARED WORKING DIRECTORY. Concurrent Genus processes in one cwd collide
-#     over the tool's own default command/journal files. Each point therefore
-#     gets its own scratch dir (run_genus.sh's RUNDIR argument), which is also
-#     why the tcl now takes an absolute RTL_DIR.
-#
-# ⚠️ LICENSES ARE THE REAL UNKNOWN. lmstat cannot query this server (it
-# advertises itself as host `cadence-c2s`, which does not resolve from the shell;
-# Genus itself connects by IP), so the number of concurrent Genus seats is NOT
-# known. If seats run out, the extra points fail fast with a license error rather
-# than corrupting anything -- this script detects that, and re-runs those points
-# SERIALLY at the end. So the worst case is "no faster than before", not "wrong".
-#
-# ⚠️ DO NOT MIX RESULTS FROM DIFFERENT max_cpus_per_server SETTINGS inside one
-# fairness matrix. Multi-CPU synthesis is not guaranteed bit-identical, so a few
-# percent of area could be threading rather than design. This script does not
-# change the thread count -- it only runs more points at once.
-#
-# SPEC FILE FORMAT: one point per line, holding the COMPLETE positional argument
-# list for run_genus.sh (field 2 is the TAG and is used as the point name).
-# Blank lines and lines starting with # are ignored. Passing args through
-# verbatim means this driver never has to be updated when run_genus.sh gains a
-# knob -- which is how the Fix B/C parameters got added without touching it.
-#
-# Usage:
-#   csh -c "source ~/.cshrc; bash run_parallel.sh points.txt [MAXJOBS] [OUTCSV]"
+# Input: one point per line with the complete argument list of run_genus.sh.
+# Field 2 (TAG) is the name of the point. Lines starting with # are ignored.
+# Usage: bash run_parallel.sh points.txt [MAXJOBS] [OUTCSV]
 
 SPEC="${1:?usage: run_parallel.sh <specfile> [maxjobs] [outcsv]}"
 MAXJOBS="${2:-3}"
@@ -128,14 +96,7 @@ run_point() {
     bash run_genus.sh $args "par_${name}" > "$log" 2>&1
     EXIT_STATUS=$?
 
-    # A license shortage must be distinguishable from a design failure, or a
-    # capacity problem gets written up as a broken point.
-    #
-    # 🔴 TWO GATES, both required. The first version matched the bare word
-    # "license" and flagged EVERY run, because a healthy Genus start prints
-    # "License Server: ..." and "Checking out license: Genus_Synthesis". All
-    # three points of the first parallel campaign were declared licence-blocked
-    # while sitting on complete, exit-0 report directories.
+    # A missing licence must be told apart from a design failure:
     #   (1) the run must actually have FAILED -- a successful run is never a
     #       licence failure, whatever its log says;
     #   (2) the message must be a FAILURE phrase, not routine checkout chatter.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Array-level verification + VCD on the server; everything stays in this folder.
+# Array-level verification + VCD; all output stays in this folder.
 cd "$(dirname "$0")"; RTL=$(cd ../../rtl && pwd); H=$(pwd)
 one(){ n=$1; shift; x=$1; shift; mkdir -p sim_$n; cd sim_$n
  [ -f cds.lib ] || echo "DEFINE worklib ./worklib" > cds.lib; mkdir -p worklib; touch hdl.var

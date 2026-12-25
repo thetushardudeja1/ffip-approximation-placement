@@ -5,20 +5,15 @@
 //
 // alpha (row-side, from activations) is the runtime-computed term -- this is
 // the "xi" path in code/golden_model/error_injection.py, the realistic
-// runtime approximation target. beta (column-side, from stationary weights)
-// is precomputable offline and exact for free in a weight-stationary array;
-// it is passed in here as a plain input rather than computed, since nothing
-// upstream of this module should ever need to approximate it.
+// runtime approximation target. beta (column-side) is
+// passed in as a plain input; the streaming arrays compute it on the fly in one shared unit.
+// It stays exact in all experiments.
 // APPROX_BITS wires code/rtl/approx_adder.sv (LOA) into the two correction
 // subtractions. This is fairness-matrix design point E -- C1's "RIGHT"
 // placement. Error injected here is purely ADDITIVE on the final result: it is
 // applied after every multiplication, so nothing scales it up, and it does not
 // enter any recurrence. C1 measures this site at roughly 20-30x lower output
 // RMSE than the pre-adder site (design D) for the same injected magnitude.
-//
-// The first Genus run (2026-07-25) additionally showed the critical path runs
-// through the alpha/xi correction-term hardware, so this is also the timing-
-// critical region -- approximation here should buy delay as well as power.
 //
 // Subtraction is realized as addition of the negated operand, and it is that
 // ADDER which is approximated -- the negation itself stays exact. APPROX_BITS=0

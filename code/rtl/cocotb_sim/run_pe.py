@@ -1,4 +1,4 @@
-"""Local cocotb runner (no server): builds pe.sv with Icarus and runs test_pe.
+"""Local cocotb runner: builds pe.sv with Icarus and runs test_pe.
 
 Usage: python code/rtl/cocotb_sim/run_pe.py
 """

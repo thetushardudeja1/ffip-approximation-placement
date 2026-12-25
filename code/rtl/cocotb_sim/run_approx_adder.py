@@ -1,5 +1,5 @@
 """Local cocotb runner: sweep approx_adder.sv over APPROX_BITS = 0..4 with
-Icarus and check each against the Python LOA model. No server.
+Icarus and check each against the Python LOA model.
 
 Usage: python code/rtl/cocotb_sim/run_approx_adder.py
 """

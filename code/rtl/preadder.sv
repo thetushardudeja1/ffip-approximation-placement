@@ -12,9 +12,8 @@
 // FFIP (MODE=1): running recurrence across output columns n, reusing the
 //     previous column's sum instead of recomputing it (this is FFIP's actual
 //     algebraic contribution over plain FIP). y_lo/y_hi are the precomputed
-//     weight-side deltas y[k,n] = b[k,n]-b[k,n-1] (y[k,0] = b[k,0]) --
-//     these depend only on the stationary weight matrix, so like beta/eta
-//     they are precomputable offline, at zero runtime cost.
+//     column deltas y[k,n] = b[k,n]-b[k,n-1] (y[k,0] = b[k,0]). They are
+//     an input of the array and are prepared outside it:
 //         col0:  p_lo <= a_hi + y_lo,   p_hi <= a_lo + y_hi   (seed column)
 //         n>0:   p_lo <= p_lo + y_lo,   p_hi <= p_hi + y_hi   (recurrence)
 //     This telescopes to the exact same value as FIP's fresh sum every
@@ -42,7 +41,7 @@ module preadder #(
     // FFIP only: drop this many LSBs of the recurrence STATE (see the block
     // below). 0 = full-precision state, i.e. the verified baseline.
     parameter int RECUR_TRUNC = 0,
-    // ⚠️⚠️ AREA PROBE ONLY -- PRODUCES WRONG RESULTS BY CONSTRUCTION. ⚠️⚠️
+    // AREA PROBE ONLY -- PRODUCES WRONG RESULTS BY CONSTRUCTION.
     //
     // Set to 1 to bypass the cross-sum entirely and pass the activation straight
     // through. The arithmetic is then meaningless; the ONLY purpose is to measure
@@ -53,7 +52,7 @@ module preadder #(
     // that bound is small, the Booth recoder is not worth building -- measuring
     // it first is much cheaper than finding out afterwards.
     //
-    // 🔑 WHY IT SIGN-EXTENDS TO X_WIDTH RATHER THAN NARROWING THE OPERAND.
+    // WHY IT SIGN-EXTENDS TO X_WIDTH RATHER THAN NARROWING THE OPERAND.
     // Deleting the adder would also narrow the multiplier operand from 9 bits to
     // 8, and multiplier area scales with the operand-width PRODUCT (9x9/8x8 =
     // 1.27x). A naive bypass would therefore charge the multiplier shrink to the
@@ -71,8 +70,8 @@ module preadder #(
     //       network. Measured -23.8% at M=16/K=16, but cells fell 21.9% and NET
     //       area 22.6%, far more than 256 nine-bit adders (~5000 um^2, ~8%) can
     //       explain -- so this is a hard ceiling, not the recoverable prize.
-    //   2 = bitwise XOR. TIGHT bound, and the one that actually answers the Fix D
-    //       question: same operand width, BOTH operands still live (nothing
+    //   2 = bitwise XOR. TIGHT bound, and the one that actually measures the
+    //       adder cost: same operand width, BOTH operands still live (nothing
     //       upstream is pruned), but the CARRY CHAIN is gone. XOR is precisely
     //       the sum bit of an adder without carry propagation, so
     //           area(mode 0) - area(mode 2)
@@ -110,7 +109,7 @@ module preadder #(
             // consumes the weight deltas y. XOR-ing against the wrong one would
             // leave the real operand dead and re-introduce the very pruning
             // this probe exists to avoid.
-            // ⚠️ Even so, only the FIP delta is meaningful for Fix D: in FFIP
+            // Even so, only the FIP delta is meaningful here: in FFIP
             // this also removes the recurrence REGISTER, so its delta mixes two
             // effects and must not be read as a carry-chain cost.
             if (MODE == 0) begin : g_xor_fip
@@ -168,7 +167,7 @@ module preadder #(
             // prunes the constant-zero flops itself. Keeps this a one-parameter
             // change with no re-plumbing.
             //
-            // ⚠️ This IS approximation at site D, the amplified site, and it
+            // This IS approximation at site D, the amplified site, and it
             // accumulates in the recurrence like any other error there -- so it
             // is only sane in combination with re-seeding (SA_RESEED_R), which
             // bounds the integration window. T and R are a two-parameter space.

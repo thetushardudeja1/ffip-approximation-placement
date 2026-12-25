@@ -11,21 +11,12 @@
 // hardware block that multiplies-and-chains pre-adder pairs can multiply-
 // and-chain raw pairs just by reparameterizing its operand width.
 //
-// Architectural note (not yet reflected in scheduling below): alpha depends
-// only on activations (a), computed at runtime, but only ONCE per row m --
-// reused across every output column n of that row. beta depends only on
-// stationary weights (b), precomputable OFFLINE once per column n and
-// reused across every row m that streams through. Right now this unit is
-// invoked fresh every column for both (see lane_with_correction.sv), which
-// is functionally correct but wastefully recomputes alpha every column
-// instead of latching it once per row -- a known, deliberate simplification
-// for this correctness-first baseline, not an oversight.
+// Alpha depends only on the stationary row, so it is needed once per row. Beta
+// depends only on the column and is shared by all rows. The streaming array
+// systolic_array_ff.sv uses one shared unit for each of them.
 // APPROX_BITS approximates the accumulation inside this unit's PEs -- C1's "xi"
-// site. This is the architecturally realistic runtime approximation target:
-// alpha/xi depends on activations and must be computed on-chip every run, while
-// beta/eta depends only on the stationary weights and is precomputed offline and
-// exact for free. So in systolic_array.sv only the per-row alpha_units receive a
-// nonzero value here; the shared beta_unit stays exact.
+// site. Only the alpha units receive a nonzero value here; the beta unit stays
+// exact in all experiments.
 //
 // Unlike correction_unit.sv (which only SUBTRACTS the finished terms and is
 // therefore a tiny slice of the design), this unit contains the multiplier and

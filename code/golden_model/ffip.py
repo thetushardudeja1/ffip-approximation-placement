@@ -5,9 +5,9 @@ Independent re-implementation (numpy, int64), derived from the public algebra
 in https://github.com/trevorpogue/algebraic-nnhw (compiler/nnhw/arith/matmul.py),
 kept dependency-free so it can be freely instrumented for error injection.
 
-Naming: alpha = row-side correction term (from `a`, the activation matrix in a
-weight-stationary array -> computed at runtime). beta = column-side correction
-term (from `b`, the weight matrix -> precomputable offline when b is stationary).
+Naming: alpha = row-side correction term (from `a`, the stationary
+matrix of the streaming arrays). beta = column-side correction term (from `b`,
+the matrix that is streamed column by column).
 """
 import numpy as np
 
@@ -42,7 +42,7 @@ def get_alpha(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def get_beta(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Column-side correction (per output column n), sums b[k,n]*b[k+1,n] over
-    consecutive k pairs. Depends only on `b` (free/offline for weight-stationary)."""
+    consecutive k pairs. Depends only on `b`."""
     a, b = _pad_even_k(a, b)
     K, N = b.shape
     beta = np.zeros(N, dtype=DTYPE)

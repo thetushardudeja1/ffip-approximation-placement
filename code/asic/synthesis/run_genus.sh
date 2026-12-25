@@ -1,43 +1,21 @@
 #!/bin/bash
-# Launch Genus safely. Usage:  ./run_genus.sh <MODE 0|1> <TAG>
-#   ./run_genus.sh 1 ffip
-#   ./run_genus.sh 0 fip
+# Runs Cadence Genus for one design point. The Cadence tools must be on PATH.
 #
-# IMPORTANT — must be launched with the Cadence environment already sourced.
-# The login shell is bash, but the tools are configured in ~/.cshrc, so `genus`
-# is NOT on PATH by default. Invoke it as:
-#     csh -c "source ~/.cshrc; bash run_genus.sh 1 ffip"
-# (csh sets the env, bash inherits it). Running this script bare gives
-# "genus: command not found".
+#   -batch           exit when the script ends, also after an error
+#   -abort_on_error  stop at the first script error
+#   -overwrite       reuse the log name instead of adding a number to it
 #
-# Why each flag (from `genus -help` on this install, version 21.14-s082):
-#   -batch           "exit after processing files". WITHOUT THIS Genus drops to an
-#                    interactive prompt after the script finishes OR errors, and
-#                    hangs forever when stdin isn't a terminal. This is what
-#                    stalled the 2026-07-24 run for 33 min at ~0% CPU.
-#   -abort_on_error  "exit on script error" — fail fast and loudly instead of
-#                    limping on with a half-built design.
-#   -no_gui          headless; there's no display over SSH anyway.
-#   -overwrite       "overwrite default logfiles". Without it Genus APPENDS AN
-#                    INTEGER to the log name (synth_ffip.log -> synth_ffip.log1),
-#                    so a re-run silently writes elsewhere and `tail`ing the
-#                    original shows STALE output from the previous run. That is
-#                    exactly how the 2026-07-24 failure got misdiagnosed.
-#   < /dev/null      belt-and-braces: even if a prompt appears it gets EOF
-#                    instead of blocking.
-#
-# NOTE: no -legacy_ui. This script uses set_db/common-UI commands; -legacy_ui
-# selects the OLD command set (set_attribute etc.) and the two must not be mixed.
-
 # Usage: run_genus.sh <MODE> <TAG> <PERIOD_ns> <PREADD_APPROX> <CORR_APPROX>
 #                     [USE_PHYSICAL] [RETIME] [EFFORT] [XI] [ALPHA_REUSE]
-#                     [TOP_KIND] [MULT_KIND] [MARLIN_LEVEL]
+#                     [TOP_KIND] [MULT_KIND] [MARLIN_LEVEL] ...
+# The complete list of arguments is in the assignments below.
 #
-# TOP_KIND picks the top module: "ffip" -> systolic_array (default),
-# "baseline" -> baseline_array (the classic array). The classic points ignore
-# MODE/PREADD/CORR/XI entirely and use MULT_KIND/MARLIN_LEVEL instead:
-#     point A (classic exact)   : ... baseline 0 0
-#     point B (classic + MARLIN): ... baseline 1 32     <- iso-accuracy level
+# TOP_KIND selects the top module:
+#   saff      systolic_array_ff   FIP and FFIP, one column per cycle (main results)
+#   baseff    baseline_array_ff   classical, one column per cycle (main results)
+#   ffip      systolic_array      earlier version
+#   baseline  baseline_array      earlier version
+
 MODE="${1:-1}"
 TAG="${2:-ffip}"
 PERIOD="${3:-2.0}"        # ns
@@ -59,7 +37,7 @@ MARLIN_LEVEL="${13:-0}"   # baseline only: MARLIN's level numbering, 0 = exact
 VCD_FILE="${14:-}"
 # A spec line in run_parallel.sh is word-split, so an empty argument cannot be
 # expressed positionally -- "" simply disappears and every later argument shifts
-# by one, which would silently mis-assign M, K and the Fix B/C knobs. Callers
+# by one, which would silently mis-assign M, K and the remaining arguments. Callers
 # pass the sentinel NONE instead.
 [ "$VCD_FILE" = "NONE" ] && VCD_FILE=""
 ALPHA_SHARED="${15:-0}"   # 1 = one time-multiplexed alpha unit instead of M
@@ -72,19 +50,19 @@ ARR_K="${17:-8}"          # must be a multiple of 4
 # steady-state streaming begins. Excludes the alpha prologue, without which the
 # power comparison between algebras is invalid (see the tcl's read_vcd block).
 VCD_START_PS="${18:-0}"
-# Fix B: LSBs dropped from the FFIP recurrence state (0 = full precision).
-# Fix C: MARLIN approximate multipliers inside the restructured PE.
+# LSBs dropped from the FFIP recurrence state (0 = full precision).
+# MARLIN approximate multipliers inside the restructured PE.
 RECUR_TRUNC="${19:-0}"
 PE_MULT_KIND="${20:-0}"
 PE_MARLIN_LEVEL="${21:-0}"
-# Fix D groundwork: area probe that bypasses FIP's pre-adders (WRONG ARITHMETIC,
+# Area probe that bypasses FIP's pre-adders (WRONG ARITHMETIC,
 # area comparison only) to bound what fused add-multiply could recover.
 PREADD_BYPASS="${22:-0}"
 # Optional per-run scratch directory, for run_parallel.sh. Empty = run in the
 # synth directory exactly as before (every serial script relies on that).
 RUNDIR="${23:-}"
 # 1 = keep module boundaries so the pre-adder's cell composition is readable
-# (Fix D fusion probe). Changes the result -- structural probe only.
+# Changes the result -- structural probe only.
 PRESERVE_HIER="${24:-0}"
 
 cd "$(dirname "$0")" || exit 1
@@ -105,8 +83,7 @@ if [ -n "$RUNDIR" ]; then
 fi
 
 # Keep Cadence library housekeeping inside this project dir. The home ~/cds.lib
-# has a `DEFINE <personal lib>` line that previously caused tool artifacts to leak into
-# an unrelated coursework folder.
+# may define other libraries, so a local file is used instead.
 if [ ! -f ./cds.lib ]; then
     echo "DEFINE worklib ./worklib" > ./cds.lib
 fi

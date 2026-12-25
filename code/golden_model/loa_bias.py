@@ -1,6 +1,6 @@
 """How biased is the LOA, and is a constant offset the right fix?
 
-Fix A was proposed as "compensate the pre-adder's bias". Before building it, the
+One option is to compensate the bias of the pre-adder. Before building it, the
 bias has to be MEASURED, because the right fix depends on its magnitude:
   * a LARGE per-add bias  -> a constant offset cancels it (cheap, effective)
   * a TINY per-add bias   -> a constant offset cannot represent it in integer

@@ -1,29 +1,18 @@
 #!/bin/bash
-# THE A-vs-C COMPARISON, done properly: does FFIP beat a classic array once the
-# alpha hardware is shared instead of replicated per row?
+# Effect of sharing the alpha unit between the rows (3x8 array).
 #
-# BACKGROUND. With one alpha unit PER ROW, FFIP needs M*K + K/2 multipliers vs
-# the classic array's M*K -- more, at every M and K -- and synthesis showed it:
-# exact FFIP 11247 um^2 / 4.280 mW vs classic 7017 / 2.911 at 2.0 ns (+60% area).
-# ALPHA_SHARED time-multiplexes ONE alpha unit across the rows, giving
-# M*K/2 + K, which should beat M*K for M > 2 (-17% mults at M=3,K=8).
-#
-# RUN AT A NON-BINDING CLOCK (3.0 ns default). The iso-frequency control showed
-# that at a binding clock the comparison silently rewards whichever logic sits on
-# the critical path -- site D's "-11.1% area" shrank to -3.0% once timing had
-# slack. FFIP closes 3.0 ns with +121 ps to spare. NOTE FIP was still binding at
-# 3.0 ns (0-1 ps), so use 4.0 ns if FIP points are added here.
+# With one alpha unit per row, FFIP needs M*K + K/2 multipliers, more than the
+# M*K of the classical array. One shared unit reduces this to M*K/2 + K.
 #
 # Points:
-#   A_classic  : baseline_array, exact multipliers        -- the honest reference
-#   C_perrow   : FFIP exact, per-row alphas               -- what we had
-#   C_shared   : FFIP exact, ONE shared alpha             -- the fix
-#   C_shared_reuse : shared alpha + ALPHA_REUSE gating    -- both exact opts
-# Both optimizations are functionally exact (216/216 bit-exact), so combining
-# them is not a fairness violation -- but whatever is chosen must then be applied
-# to EVERY fairness-matrix point, not just the FFIP ones.
+#   A_classic       classical array, exact multipliers
+#   C_perrow        FFIP, one alpha unit per row
+#   C_shared        FFIP, one shared alpha unit
+#   C_shared_reuse  same netlist as C_shared; ALPHA_REUSE has no effect when the
+#                   alpha unit is shared
 #
-# Usage: csh -c "source ~/.cshrc; bash run_alpha_shared.sh [period] [effort]"
+# Result: results/synth/alpha_shared_3.0ns.csv
+# Usage: bash run_alpha_shared.sh [period_ns] [effort]
 
 PERIOD="${1:-3.0}"
 EFFORT="${2:-high}"

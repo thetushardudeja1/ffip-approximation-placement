@@ -1,28 +1,19 @@
-"""Network-level accuracy of the C1 approximation sites, on a real quantized CNN.
+"""First version of the network accuracy test (small runs). The results of the paper
+come from nn_eval_full.py, which logs every prediction.
 
-WHY THIS MATTERS: every accuracy number in the project so far is RMSE on random
-matrices. A reviewer will not accept that as "error resilience" -- the claim is
-about DNN accelerators, so the evidence has to be DNN top-1 accuracy. This is the
-last big evidence gap.
+It loads MARLIN's trained 8-bit CIFAR-10 ResNet, calculates every Conv2d and Linear
+layer with FIP arithmetic from approx_gemm_torch.py, and approximates one site:
 
-WHAT IT DOES: takes MARLIN's pretrained 8-bit quantized CIFAR-10 ResNet, replaces
-every Conv2d/Linear with the FIP algebra from approx_gemm_torch.py, and injects
-approximation at ONE C1 site at a time. The comparison is then apples-to-apples
-with the RMSE study and the RTL sweep, because all three use the same operator
-(LOA) at the same named sites.
+    exact    no approximation, must equal the original network
+    preadd   site D
+    corr     site E
+    xi       site XI
 
-    exact    no approximation                 -> must reproduce the FP baseline
-    preadd   site D, C1's WRONG place         -> expected to collapse first
-    corr     site E, correction subtract      -> expected to hold
-    xi       site XI, alpha compute           -> expected to hold
+MARLIN's quantize_tensor_function returns clamp(round(s*x)) / s. Multiplying by the
+scale gives back the exact 8-bit integers that the hardware would multiply.
 
-RUN IT WITH A CUDA BUILD OF PYTORCH AND TORCHVISION:
+Run with a CUDA build of PyTorch and torchvision:
     python code/golden_model/nn_accuracy.py --limit 1000
-
-NOTE ON QUANTIZATION: MARLIN's quantize_tensor_function returns FAKE-quantized
-floats -- clamp(round(s*x)) / s. Multiplying back by the scale recovers the exact
-int8 tensor, which is what the hardware actually multiplies, so the integer GEMM
-below operates on precisely the values the RTL would see.
 """
 import argparse
 import sys
@@ -179,7 +170,7 @@ def main():
     print(f"device: {device}"
           + (f" ({torch.cuda.get_device_name(0)})" if device == "cuda" else ""))
 
-    # ⚠️ TF32 OFF, or the BASELINE is the inaccurate one and every delta is
+    # TF32 OFF, or the BASELINE is the inaccurate one and every delta is
     # shifted. The unmodified model runs F.conv2d in float32; on an RTX 4060 with
     # TF32 enabled that accumulation loses precision, while our replacement does
     # exact int64 arithmetic. Measured directly:
