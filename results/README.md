@@ -5,6 +5,7 @@ Every number in the paper comes from these files. [docs/FULL_RESULTS.md](../docs
 | File | Content | Used in |
 |---|---|---|
 | `model/loa_model.csv` | Predicted and simulated error of the LOA at site D | Fig. 5(c) |
+| `model/ffip_drift.csv` | Error of one FFIP register over 400 columns | explanation of Fig. 6 |
 | `rtl/sweep.csv` | RTL error for each site, `L` and `R` | Fig. 6 |
 | `network/summary.csv` | Accuracy of all network runs | Figs. 7, 8, 10 |
 | `network/paired_stats.csv` | Change against the exact network, 95 % interval, McNemar test | Table III |

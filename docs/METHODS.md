@@ -29,7 +29,7 @@ Each level is checked against the one before it. The Python reference is compare
 Two kinds of error are studied.
 
 - **Random errors.** An integer from a small symmetric range is added at one place with a given probability. Five combinations of `K`, size and probability are used, with five seeds of 400 trials each.
-- **The real LOA.** Its error is not random. It depends on the operands and has a mean of +1/4. The model uses the exact first and second moments of the adder for the operand distribution.
+- **The real LOA.** Its error is not random. It depends on the operands and has a mean of +1/4 for random operands. The model uses the exact first and second moments of the adder for the operand distribution.
 
 At site D an error is multiplied by the opposite sum:
 
@@ -37,7 +37,7 @@ At site D an error is multiplied by the opposite sum:
 (p + e)·q − p·q = e·q
 ```
 
-At E and XI the error goes directly into the output. In FFIP the sum stays in a register. If each update adds an independent error, its variance grows in proportion to the number of updates since the last fresh sum.
+At E and XI the error goes directly into the output. In FFIP the sum stays in a register. If each update adds an independent error, its variance grows in proportion to the number of updates since the last fresh sum. With the real LOA the stored value also drifts by about +0.5 per column for `L = 2, 4, 6`; see [RESULTS.md](RESULTS.md#42-why-ffip-fails-without-re-seeding).
 
 ## 3. RTL simulation
 

@@ -12,6 +12,7 @@ python code/golden_model/error_injection.py    # random errors at each site
 python code/golden_model/c1_recurrence.py      # error kept in the FFIP register
 python code/golden_model/karatsuba.py
 python results/model/loa_model.py              # model of the real LOA
+python results/model/ffip_drift.py             # drift of one FFIP register
 ```
 
 In the code, "C1" is the working name of the placement analysis.
