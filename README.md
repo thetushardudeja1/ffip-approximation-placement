@@ -199,7 +199,7 @@ python docs/make_tables.py                 # rewrite docs/FULL_RESULTS.md
 
 | Page | Content |
 |---|---|
-| [**Project report (PDF)**](docs/Project_report.pdf) | IEEE format: where errors are injected, how the graphs are related, why each is needed, and all results in detail |
+| [**Project report (PDF)**](docs/Project_report.pdf) | 19 pages with index: where errors are injected, how the graphs are related, why each is needed, and all results in detail |
 | [**Results explained**](docs/RESULTS.md) | Every figure: test, numbers, reasons, meaning |
 | [Error injection](docs/ERROR_INJECTION.md) | Where errors are added, and at which level |
 | [Architecture](docs/ARCHITECTURE.md) | The arrays and the shared units |
