@@ -1,0 +1,5 @@
+point,top,mode,alpha_shared,alpha_reuse,period_ns,exit,verdict,slack_ps,cell_area_um2,net_area_um2,total_area_um2,cells,power_W
+A_classic,baseline,0,0,0,3.0,0,MET,4,4742.374,1912.675,6655.050,4492,1.88558e-03
+C_perrow,ffip,1,0,0,3.0,0,MET,121,7940.986,2892.711,10833.697,6934,2.72038e-03
+C_shared,ffip,1,1,0,3.0,0,MET,3,6807.834,2461.472,9269.306,5892,2.35976e-03
+C_shared_reuse,ffip,1,1,1,3.0,0,MET,3,6807.834,2461.472,9269.306,5892,2.35976e-03

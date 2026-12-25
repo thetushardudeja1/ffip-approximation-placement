@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+sim_build*/
+res_*.xml
+results.xml
+*.vcd
+*.fst
+stream_start_*.txt
+code/MARLIN-main/
+code/rtl/marlin/
+code/golden_model/_marlin_lut_cache/
+code/asic/**/reports_*/
+code/asic/**/outputs_*/
+code/asic/gate_level/stim/
+.DS_Store

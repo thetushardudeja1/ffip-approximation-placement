@@ -1,0 +1,10 @@
+point,fix,mode,trunc,mult_kind,marlin_level,exit,verdict,slack_ps,cell_area_um2,net_area_um2,total_area_um2,cells,power_W
+ref_FIP,reference,0,0,0,0,0,MET,0,45173.542,17450.040,62623.582,40495,1.44960e-02
+ref_FFIP,reference,1,0,0,0,0,MET,2,57080.614,20714.275,77794.890,49368,1.47226e-02
+B_trunc2,B_narrow_recurrence,1,2,0,0,0,MET,7,43087.302,15457.115,58544.417,36614,1.04425e-02
+B_trunc4,B_narrow_recurrence,1,4,0,0,0,MET,4,31320.147,11815.368,43135.515,27717,7.93344e-03
+B_trunc6,B_narrow_recurrence,1,6,0,0,0,MET,0,22239.699,8915.019,31154.719,21112,5.80625e-03
+C_FIP_L8,C_fip_plus_marlin,0,0,1,8,0,MET,0,46408.205,17066.933,63475.138,39423,1.43750e-02
+C_FIP_L26,C_fip_plus_marlin,0,0,1,26,0,MET,5,44506.272,16372.698,60878.970,37893,1.37688e-02
+C_FIP_L32,C_fip_plus_marlin,0,0,1,32,0,MET,3,46126.630,16932.173,63058.803,39090,1.43893e-02
+C_FIP_L47,C_fip_plus_marlin,0,0,1,47,0,MET,5,42609.562,15656.967,58266.529,36008,1.32912e-02
