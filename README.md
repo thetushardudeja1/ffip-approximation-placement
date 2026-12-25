@@ -48,7 +48,12 @@ FFIP keeps the two sums in registers and updates them from column to column. An 
 | The arrays, the shared correction units and the RTL modules | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Where errors are injected, and at which level | [docs/ERROR_INJECTION.md](docs/ERROR_INJECTION.md) |
 | Every figure: what was tested, how to read it, what it shows | [docs/RESULTS.md](docs/RESULTS.md) |
+| How each test was done and checked | [docs/METHODS.md](docs/METHODS.md) |
+| Every logged number as a table | [docs/FULL_RESULTS.md](docs/FULL_RESULTS.md) |
+| Parameters, ports and timing of the arrays | [docs/RTL_REFERENCE.md](docs/RTL_REFERENCE.md) |
 | Commands to repeat the tests | [docs/REPRODUCE.md](docs/REPRODUCE.md) |
+| Terms, questions and answers | [docs/FAQ.md](docs/FAQ.md) |
+| What changed between versions | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Repository layout
 
@@ -67,8 +72,17 @@ figures/
   plot_results.py      draws all result figures from results/
 results/
   model/  rtl/  network/  synth/      logged data behind every figure
-docs/
+docs/                  documentation, make_tables.py
 ```
+
+Each main folder has its own README.
+
+## Suggested reading order
+
+1. This page, then [ERROR_INJECTION](docs/ERROR_INJECTION.md) for the idea with a small example.
+2. [RESULTS](docs/RESULTS.md) for the figures.
+3. [ARCHITECTURE](docs/ARCHITECTURE.md) and [RTL_REFERENCE](docs/RTL_REFERENCE.md) to use the hardware.
+4. [METHODS](docs/METHODS.md) and [REPRODUCE](docs/REPRODUCE.md) to check or repeat the work.
 
 ## Quick start
 
@@ -77,6 +91,7 @@ pip install -r requirements.txt            # Icarus Verilog must also be on PATH
 python code/golden_model/ffip.py           # FIP and FFIP equal the classical product
 python code/rtl/cocotb_sim/run_systolic_array_ff.py --m 16 --k 16
 python figures/plot_results.py             # redraw the figures from the logged data
+python docs/make_tables.py                 # rewrite docs/FULL_RESULTS.md
 ```
 
 ## What is not included
