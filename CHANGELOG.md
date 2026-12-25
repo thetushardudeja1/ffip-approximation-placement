@@ -1,5 +1,10 @@
 # Changes
 
+## 25 December 2026, third update
+
+- README and results page rewritten in much more detail. Project report added as PDF.
+- Explanation of the FFIP error corrected: the stored sum drifts by about 0.5 per column, and most of the error at `L = 2` comes from this drift, not from overflow. The measured values did not change. New script and data: `results/model/ffip_drift`.
+
 ## 25 December 2026, second update
 
 - New pages: methods, RTL reference, all logged results as tables, questions and answers.
